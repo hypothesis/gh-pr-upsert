@@ -23,6 +23,9 @@ anymore.
 `gh-pr-upsert` won't force-push any branches or close any PRs that contain
 commits from anyone other than the current user (as reported by
 `git config --get user.name` and `git config --get user.email`).
+If no PR is open and the remote branch has commits by another contributor
+outside the local and base branches, the command exits with status 4 even
+when the local and remote diffs match.
 
 Requires [Git](https://git-scm.com/) and [GitHub CLI](https://cli.github.com/)
 to be installed.
