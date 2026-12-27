@@ -183,6 +183,29 @@ class TestPRUpsert:
 
         git.push.assert_not_called()
 
+    @pytest.mark.parametrize("local_diff", ["", "same diff"])
+    def test_it_refuses_to_open_a_pr_with_other_contributors(
+        self, base_repo, head_repo, commit_factory, git, local_diff
+    ):
+        git.PullRequest.get.return_value = None
+        git.log.return_value.append(commit_factory())
+        git.diff.return_value = local_diff
+
+        with pytest.raises(OtherPeopleError):
+            core.pr_upsert(
+                base_repo,
+                sentinel.base_branch,
+                sentinel.local_branch,
+                head_repo,
+                sentinel.head_branch,
+                sentinel.title,
+                sentinel.body,
+                sentinel.close_comment,
+            )
+
+        git.push.assert_not_called()
+        git.PullRequest.create.assert_not_called()
+
     def test_if_the_pr_doesnt_exist_it_creates_one(self, base_repo, head_repo, git):
         git.PullRequest.get.return_value = None
 

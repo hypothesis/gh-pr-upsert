@@ -43,6 +43,10 @@ def pr_upsert(
     # The existing PR or None.
     pull_request = git.PullRequest.get(base_repo, base_branch, head_repo, head_branch)
 
+    # Matching diffs can still hide other people's commits on the remote branch.
+    if not pull_request and other_contributors:
+        raise OtherPeopleError()
+
     # If there are no local changes then close any existing PR.
     if not local_diff:
         if pull_request and not other_contributors:
